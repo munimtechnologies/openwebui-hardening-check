@@ -47,8 +47,9 @@ class Release0135Tests(unittest.TestCase):
         self.assertTrue(text.startswith('"""\ntitle: Open WebUI Hardening Check\n'))
         self.assertIn("\nversion: %s\n" % owc.__version__, text.split('"""')[1])
         self.assertIn("\nlicense: Apache-2.0\n", text.split('"""')[1])
-        self.assertEqual(owc.__version__, "0.1.5")
-        self.assertEqual(owc.DATA_DATE, "26 November 2026")
+        # Bumped in 0.1.6 (GHSA-vmv4-587g-282m named, data checked 2 December 2026).
+        self.assertEqual(owc.__version__, "0.1.6")
+        self.assertEqual(owc.DATA_DATE, "2 December 2026")
 
 
 if __name__ == "__main__":

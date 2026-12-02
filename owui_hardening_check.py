@@ -2,7 +2,7 @@
 title: Open WebUI Hardening Check
 author: MV2 of Munim, Inc.
 author_url: https://github.com/munimtechnologies/openwebui-hardening-check
-version: 0.1.5
+version: 0.1.6
 license: Apache-2.0
 description: Checks an Open WebUI deployment against the official Hardening guide and known security advisories. Read-only, standard library only, and it never shows secret values. Made with AI agents for MV2 of Munim, Inc.
 """
@@ -26,8 +26,8 @@ import urllib.error
 import urllib.request
 from urllib.parse import urlsplit
 
-__version__ = "0.1.5"
-DATA_DATE = "26 November 2026"
+__version__ = "0.1.6"
+DATA_DATE = "2 December 2026"
 REPO = "https://github.com/munimtechnologies/openwebui-hardening-check"
 GUIDE = "https://docs.openwebui.com/getting-started/advanced-topics/hardening/"
 ADVISORY_PAGE = "https://github.com/open-webui/open-webui/security/advisories"
@@ -62,7 +62,7 @@ WEAK_SECRETS = {
 
 # Open WebUI advisories: [first affected or None, fixed in, ids, summary, source(, severity)].
 # Without a severity, an entry with a GHSA or CVE id counts as high and one known
-# only from release notes as medium. Checked against the linked advisories on 26 November 2026.
+# only from release notes as medium. Checked against the linked advisories on 2 December 2026.
 ADVISORIES = [
     [None, "0.9.0", "CVE-2026-44721, CVE-2026-45349",
      "Stored XSS through models; a user with an API key can continue another user's chat.",
@@ -97,9 +97,11 @@ ADVISORIES = [
     [None, "0.11.4", "GHSA-wf9m-46cp-c6h6, GHSA-gqfh-jxvw-74rp, GHSA-hm62-64q2-6gxw and others",
      "javascript: links in chat messages can steal a viewer's session token; other users' session tokens leak through OAuth-mode connections, tool servers and terminals; disabled model backends stay reachable; memory-exhaustion and stall bugs.",
      ADVISORY_PAGE],
-    [None, "0.12.0", "0.12.0 release notes",
-     "Security and access-control fixes, for example admins acting on other users' chats through the API, shared chats showing the owner's system prompt, and private-address checks on skill imports. Open WebUI withholds some advisories for a short time so admins can update first.",
-     RELEASE_0_12_0],
+    # GHSA-vmv4-587g-282m (published 1 December 2026) is one of the fixes the 0.12.0
+    # release notes held back; it affects 0.1.124 to 0.11.x, so it shares this entry.
+    [None, "0.12.0", "GHSA-vmv4-587g-282m (CVE-2026-140117) and other 0.12.0 release-note fixes",
+     "A link opened by a signed-in user can create notes or send prompts in their account with no further clicks, in the default setup (Medium, CVSS 4.3). The release also fixed admins acting on other users' chats through the API, shared chats showing the owner's system prompt, and private-address checks on skill imports.",
+     ADVISORY_PAGE + "/GHSA-vmv4-587g-282m", "medium"],
     ["0.7.0", "0.12.2", "GHSA-3vvh-g22g-jq6r",
      "Channel members can post messages that look like they came from a webhook, through message metadata the client sends (Medium).",
      ADVISORY_PAGE + "/GHSA-3vvh-g22g-jq6r", "medium"],

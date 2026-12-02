@@ -8,7 +8,7 @@ Check an Open WebUI deployment against the official [Hardening guide](https://do
 - Comes with an [agent skill](skills/openwebui-hardening-check/SKILL.md), so coding agents such as Claude Code, Codex or Cursor can run the check and explain the results.
 - One Python file, standard library only, read-only. **Secret values are never printed**: for `WEBUI_SECRET_KEY` it reports only whether the key is set, how long it is, and whether it's a well-known example value.
 
-Made with AI agents for MV2 of Munim, Inc. Advisory data was checked on 26 November 2026, up to Open WebUI 0.13.5 (25 November 2026). Questions and corrections are welcome in [issues](https://github.com/munimtechnologies/openwebui-hardening-check/issues) or in the [Show and tell discussion](https://github.com/open-webui/open-webui/discussions/34614).
+Made with AI agents for MV2 of Munim, Inc. Advisory data was checked on 2 December 2026, up to Open WebUI 0.13.5 (25 November 2026). Questions and corrections are welcome in [issues](https://github.com/munimtechnologies/openwebui-hardening-check/issues) or in the [Show and tell discussion](https://github.com/open-webui/open-webui/discussions/34614).
 
 Running Open WebUI for several clients? [ai-fleet-check](https://github.com/munimtechnologies/ai-fleet-check) runs this check (and the Dify one) over every client's deployment at once and writes a fleet summary, a report per client and tickets for your PSA.
 
@@ -17,6 +17,7 @@ Running Open WebUI for several clients? [ai-fleet-check](https://github.com/muni
 **0.13.5 or newer.** [0.13.5](https://github.com/open-webui/open-webui/releases/tag/v0.13.5) (25 November 2026) asks admins to update promptly for its security fixes. As with 0.12.5, 0.13.0 and 0.13.1, Open WebUI will publish the advisories once CVEs are assigned, so the tool counts these fixes from the release notes and rates versions that miss only them as medium. Versions before 0.11.4 still get the High advisories named one by one.
 
 How we got here:
+- [GHSA-vmv4-587g-282m](https://github.com/open-webui/open-webui/security/advisories/GHSA-vmv4-587g-282m) (medium, published 1 December) is one of the fixes 0.12.0 held back: before 0.12.0, a link opened by a signed-in user could create notes or send prompts in their account. The tool now names it in its 0.12.0 entry, so counts and severities are unchanged.
 - [GHSA-3vvh-g22g-jq6r](https://github.com/open-webui/open-webui/security/advisories/GHSA-3vvh-g22g-jq6r) (medium, published 18 October) was fixed in 0.12.2.
 - [0.12.5](https://github.com/open-webui/open-webui/releases/tag/v0.12.5), [0.13.0](https://github.com/open-webui/open-webui/releases/tag/v0.13.0) and [0.13.1](https://github.com/open-webui/open-webui/releases/tag/v0.13.1) each include security fixes that aren't listed yet.
 - [0.13.4](https://github.com/open-webui/open-webui/releases/tag/v0.13.4) named no advisories. It removed Direct Connections, so `ENABLE_DIRECT_CONNECTIONS` is no longer read (on 0.13.4 or newer the tool notes the leftover setting instead of flagging it), and since then knowledge and web searches log file names and full results only at `GLOBAL_LOG_LEVEL=DEBUG`, which the tool flags as low.
@@ -48,7 +49,7 @@ Options:
 Example output (shortened):
 
 ```
-Open WebUI hardening check 0.1.5
+Open WebUI hardening check 0.1.6
 Checked: docker-compose.yml
 Open WebUI version: v0.11.2 (from the image tag)
 
@@ -78,7 +79,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: munimtechnologies/openwebui-hardening-check@v0.1.5
+      - uses: munimtechnologies/openwebui-hardening-check@v0.1.6
         with:
           files: docker-compose.yml deploy/*.yaml   # spaces or new lines; wildcards work
           fail-on: high                              # critical, high, medium, low or never
@@ -90,7 +91,7 @@ jobs:
 - Files that don't exist are skipped with a warning.
 - `url` also works. Only use it for a server you run, and keep in mind that the job summary shows the address.
 
-It needs Python 3, which GitHub's Linux and macOS runners have. Pin a release tag (`@v0.1.5`) and update on purpose.
+It needs Python 3, which GitHub's Linux and macOS runners have. Pin a release tag (`@v0.1.6`) and update on purpose.
 
 ## For coding agents
 
@@ -111,7 +112,7 @@ From your files (or, inside Open WebUI, from the server's own environment):
 | Network | `CORS_ALLOW_ORIGIN=*`, and entries that stop Open WebUI from starting or never match (see below); `FORWARDED_ALLOW_IPS=*`; port 8080 published on every interface; image tags such as `:main` that move |
 | SSO and LDAP | `OAUTH_MERGE_ACCOUNTS_BY_EMAIL`; OAuth sign-up without `OAUTH_ALLOWED_DOMAINS`; LDAP without TLS or certificate checks |
 | Data and features | community sharing, admin chat export, OpenAI passthrough, direct connections (before 0.13.4), API keys without endpoint restrictions, Jupyter code execution, runtime `pip install` by Tools, private-address web fetches (SSRF), TLS verification switched off, no audit log, debug logging (`GLOBAL_LOG_LEVEL=DEBUG`), `ENV=dev` |
-| Version | every advisory in [`ADVISORIES`](owui_hardening_check.py) against the version from `--url`, the image tag or the running server. That includes the advisories fixed in 0.11.4 (the High ones are named one by one), GHSA-3vvh-g22g-jq6r (fixed in 0.12.2) and the security fixes in the 0.12.0, 0.12.5, 0.13.0, 0.13.1 and 0.13.5 release notes. Updating to 0.13.5 or newer fixes all of them. |
+| Version | every advisory in [`ADVISORIES`](owui_hardening_check.py) against the version from `--url`, the image tag or the running server. That includes the advisories fixed in 0.11.4 (the High ones are named one by one), GHSA-vmv4-587g-282m and the other 0.12.0 fixes, GHSA-3vvh-g22g-jq6r (fixed in 0.12.2) and the security fixes in the 0.12.5, 0.13.0, 0.13.1 and 0.13.5 release notes. Updating to 0.13.5 or newer fixes all of them. |
 
 With `--url`, it reads only what any visitor's browser loads before signing in:
 - `/api/config`, which the sign-in page uses. It shows the version, whether sign-in or sign-up is on, and whether **no admin account exists yet**. In that state, the next visitor becomes admin.
@@ -182,7 +183,7 @@ Open WebUI is a trademark of its owners. This project is not affiliated with or 
 ## Development
 
 ```sh
-python3 -m unittest test_owui_hardening_check.py test_owui_0135.py test_action.py
+python3 -m unittest test_owui_hardening_check.py test_owui_0135.py test_owui_vmv4.py test_action.py
 ```
 
 Apache-2.0 licensed. Sources: the [Open WebUI Hardening guide](https://docs.openwebui.com/getting-started/advanced-topics/hardening/), the [environment variable reference](https://docs.openwebui.com/reference/env-configuration/), [Open WebUI's security advisories](https://github.com/open-webui/open-webui/security/advisories), the [0.12.0](https://github.com/open-webui/open-webui/releases/tag/v0.12.0), [0.12.5](https://github.com/open-webui/open-webui/releases/tag/v0.12.5), [0.13.0](https://github.com/open-webui/open-webui/releases/tag/v0.13.0), [0.13.1](https://github.com/open-webui/open-webui/releases/tag/v0.13.1), [0.13.4](https://github.com/open-webui/open-webui/releases/tag/v0.13.4) and [0.13.5](https://github.com/open-webui/open-webui/releases/tag/v0.13.5) release notes, and [0.12.0's config.py](https://github.com/open-webui/open-webui/blob/v0.12.0/backend/open_webui/config.py).
